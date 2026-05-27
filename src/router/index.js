@@ -1,0 +1,17 @@
+import { createRouter, createWebHashHistory } from 'vue-router'
+import Home from '../views/Home.vue'
+import { practiceRoutes } from '../modules/practice'
+import { errorBookRoutes } from '../modules/errorBook'
+import { examRoutes } from '../modules/exam'
+
+const routes = [
+  { path: '/', component: Home },
+  ...practiceRoutes,
+  ...errorBookRoutes,
+  ...examRoutes
+]
+
+export default createRouter({
+  history: createWebHashHistory(),
+  routes
+})
