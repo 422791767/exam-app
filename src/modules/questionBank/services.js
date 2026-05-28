@@ -1,7 +1,6 @@
 import { storage } from "@/common/utils/storage";
 
-const REMOTE_URL =
-  "https://gitee.com/lianjv/exam-app/raw/main/public/questions.json";
+const REMOTE_URL = '/questions.json'; // 代表 public 目录下的文件
 const LOCAL_FALLBACK = "/questions.json";
 const CACHE_KEY = "cachedQuestions";
 

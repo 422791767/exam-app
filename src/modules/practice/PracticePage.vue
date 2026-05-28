@@ -1,4 +1,12 @@
 <template>
+  <el-button 
+  @click="toggleCollect" 
+  :type="isCollected ? 'warning' : 'default'"
+  size="small"
+>
+  {{ isCollected ? '取消收藏' : '收藏' }}
+</el-button>
+  
   <div>
     <div class="header">
       <span>题目 {{ store.currentIndex + 1 }} / {{ store.total }}</span>
@@ -99,4 +107,20 @@ function submitMulti() {
   showResult.value = true
   if (!correct) errorStore.addError(store.currentQuestion)
 }
+
+import { useCollectionStore } from '@/modules/collection'
+
+const collectionStore = useCollectionStore()
+
+// 判断当前题目是否已收藏
+const isCollected = computed(() => {
+  if (!store.currentQuestion) return false
+  return collectionStore.isCollected(store.currentQuestion.id)
+})
+
+function toggleCollect() {
+  if (!store.currentQuestion) return
+  collectionStore.toggle(store.currentQuestion)
+}
+
 </script>

@@ -74,7 +74,22 @@ function saveAnswer() { store.answers[store.currentIndex] = currentAns.value }
 function saveMulti() { store.answers[store.currentIndex] = multiAns.value.sort().join('') }
 function prev() { if (store.currentIndex > 0) { store.currentIndex--; loadCurrentAnswer() } }
 function next() { if (store.currentIndex < store.questions.length - 1) { store.currentIndex++; loadCurrentAnswer() } }
-function finishExam() { const result = store.submit(); examScore.value = result.score }
+import { useExamRecordStore } from '@/modules/examRecord'
+
+function finishExam() {
+  const result = store.submit()
+  examScore.value = result.score
+
+  // 保存考试记录
+  const recordStore = useExamRecordStore()
+  recordStore.load()
+  const timeTaken = 90 * 60 - store.remainingSeconds  // 总时间减去剩余时间 = 实际用时
+  recordStore.addRecord({
+    score: result.score,
+    total: store.questions.length,
+    timeTaken
+  })
+}
 function formatTime(sec) {
   const m = Math.floor(sec / 60).toString().padStart(2,'0')
   const s = (sec % 60).toString().padStart(2,'0')
