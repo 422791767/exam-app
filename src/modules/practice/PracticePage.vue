@@ -19,7 +19,13 @@
 
     <!-- 题目内容 -->
     <div v-if="store.currentQuestion">
-      <h3>{{ store.currentQuestion.title }}</h3>
+  <!-- 新增题型标识 -->
+ <div class="question-type">
+  <span class="type-label">{{ store.currentQuestion.type }}题</span>
+</div>
+
+  <h3>{{ store.currentQuestion.title }}</h3>
+  <!-- 其余选项、结果等不变 -->
 
       <!-- 判断题 -->
       <div v-if="store.currentQuestion.type === '判断'">
@@ -150,5 +156,11 @@ onMounted(() => {
   height: 56px;
   font-size: 24px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.type-label {
+  color: #000;
+  font-weight: bold;
+  font-size: 1.3em;
 }
 </style>
