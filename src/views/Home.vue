@@ -10,7 +10,7 @@
       <el-button type="primary" @click="goPractice('random')">随机练习</el-button>
       <el-button type="warning" @click="$router.push('/error')">错题本</el-button>
       <el-button type="success" @click="$router.push('/exam')">模拟考试</el-button>
-      <el-button type="info" @click="$router.push('/import')">题库导入</el-button>
+      
     </div>
   </div>
 </template>
