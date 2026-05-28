@@ -180,12 +180,7 @@ h3 {
   line-height: 1.4;
 }
 
-/* 选项容器 */
-.el-radio-group, .el-checkbox-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
+
 
 /* 提交答案按钮 */
 .submit-multi-btn {
@@ -213,4 +208,13 @@ h3 {
 .header-top .el-button {
   min-width: 88px;
 }
+
+.el-radio-group, .el-checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;   /* 强制左对齐 */
+}
+
+
 </style>
