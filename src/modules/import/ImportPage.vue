@@ -69,6 +69,16 @@ function downloadTemplate() {
   link.download = '题库导入模板.csv'
   link.click()
 }
+import { mergeQuestions } from './importService'
+
+function confirmImport() {
+  const existing = bankStore.questions; // 当前内存中的题库
+  const { merged, addedCount, skippedCount } = mergeQuestions(existing, parsedQuestions);
+  bankStore.questions = merged;
+  localStorage.setItem('cachedQuestions', JSON.stringify(merged));
+  ElMessage.success(`成功导入 ${addedCount} 道题目，跳过 ${skippedCount} 道重复题`);
+  router.push('/');
+}
 </script>
 
 <style scoped>

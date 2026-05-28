@@ -50,3 +50,19 @@ function normalizeQuestion(row) {
     analy,
   };
 }
+// 与现有题库合并，自动跳过重复（基于 title + ans）
+export function mergeQuestions(existingList, newList) {
+  const seen = new Set(existingList.map(q => q.title + '|||' + q.ans));
+  const added = [];
+  const skipped = [];
+  newList.forEach(q => {
+    const key = q.title + '|||' + q.ans;
+    if (seen.has(key)) {
+      skipped.push(q);
+    } else {
+      seen.add(key);
+      added.push(q);
+    }
+  });
+  return { merged: [...existingList, ...added], addedCount: added.length, skippedCount: skipped.length };
+}
