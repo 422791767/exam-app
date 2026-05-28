@@ -1,12 +1,4 @@
 <template>
-  <el-button 
-  @click="toggleCollect" 
-  :type="isCollected ? 'warning' : 'default'"
-  size="small"
->
-  {{ isCollected ? '取消收藏' : '收藏' }}
-</el-button>
-  
   <div>
     <div class="header">
       <span>题目 {{ store.currentIndex + 1 }} / {{ store.total }}</span>
@@ -54,16 +46,30 @@
     <div v-else>
       <p>暂无题目，请先导入题库。</p>
     </div>
+
+    <!-- 右下角浮动收藏按钮 -->
+    <div class="fixed-collect-btn">
+      <el-button 
+        circle 
+        :type="isCollected ? 'warning' : 'default'"
+        @click="toggleCollect"
+        size="large"
+      >
+        {{ isCollected ? '★' : '☆' }}
+      </el-button>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { usePracticeStore } from './store'
 import { useErrorBookStore } from '@/modules/errorBook'
+import { useCollectionStore } from '@/modules/collection'
 
 const store = usePracticeStore()
 const errorStore = useErrorBookStore()
+const collectionStore = useCollectionStore()
 
 const selectedAnswer = ref('')
 const selectedMulti = ref([])
@@ -78,6 +84,11 @@ const options = computed(() => {
     if (q[`opt${l}`]) map[l] = q[`opt${l}`]
   }
   return map
+})
+
+const isCollected = computed(() => {
+  if (!store.currentQuestion) return false
+  return collectionStore.isCollected(store.currentQuestion.id)
 })
 
 function check(userAns) {
@@ -108,19 +119,28 @@ function submitMulti() {
   if (!correct) errorStore.addError(store.currentQuestion)
 }
 
-import { useCollectionStore } from '@/modules/collection'
-
-const collectionStore = useCollectionStore()
-
-// 判断当前题目是否已收藏
-const isCollected = computed(() => {
-  if (!store.currentQuestion) return false
-  return collectionStore.isCollected(store.currentQuestion.id)
-})
-
 function toggleCollect() {
   if (!store.currentQuestion) return
   collectionStore.toggle(store.currentQuestion)
 }
 
+onMounted(() => {
+  collectionStore.load() // 确保收藏数据已加载
+})
 </script>
+
+<style scoped>
+/* 保留你原有的样式，在末尾追加以下内容 */
+.fixed-collect-btn {
+  position: fixed;
+  right: 24px;
+  bottom: 40px;
+  z-index: 1000;
+}
+.fixed-collect-btn .el-button {
+  width: 56px;
+  height: 56px;
+  font-size: 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+</style>
