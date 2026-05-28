@@ -1,0 +1,238 @@
+/* ========== 全局重置与背景 ========== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  min-height: 100vh;
+  color: #2c3e50;
+  line-height: 1.6;
+}
+
+/* 主容器居中 */
+#app {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 30px 20px;
+  animation: fadeIn 0.5s ease;
+}
+
+/* 页面切换动画 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ========== 通用卡片样式（答题区、首页统计、考试信息等） ========== */
+.card,
+.stat-card,
+.question-box,
+.exam-header,
+.result,
+.error-item {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 25px;
+  margin-bottom: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+}
+
+/* ========== 按钮美化 ========== */
+.el-button {
+  border-radius: 8px !important;
+  font-weight: 500;
+  transition: all 0.25s !important;
+  padding: 12px 24px !important;
+  font-size: 15px;
+}
+
+.el-button--primary {
+  background: linear-gradient(135deg, #667eea, #764ba2) !important;
+  border: none !important;
+  color: white !important;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3) !important;
+}
+
+.el-button--primary:hover {
+  background: linear-gradient(135deg, #7b8ef0, #8b5db6) !important;
+  box-shadow: 0 6px 16px rgba(102, 126, 234, 0.5) !important;
+  transform: translateY(-1px);
+}
+
+.el-button--warning {
+  background: linear-gradient(135deg, #f093fb, #f5576c) !important;
+  border: none !important;
+  color: white !important;
+}
+
+.el-button--success {
+  background: linear-gradient(135deg, #4facfe, #00f2fe) !important;
+  border: none !important;
+  color: white !important;
+}
+
+.el-button--danger {
+  background: linear-gradient(135deg, #fa709a, #fee140) !important;
+  border: none !important;
+  color: white !important;
+}
+
+/* ========== 首页统计卡片 ========== */
+.stat-card {
+  display: flex;
+  justify-content: space-around;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.stat-card span {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* 首页大按钮组 */
+.btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+/* ========== 练习页 / 考试页 题目区 ========== */
+.question-box h3 {
+  font-size: 20px;
+  margin-bottom: 20px;
+  color: #1e293b;
+}
+
+/* 选项通用样式（移除 display: block，避免文字截断） */
+.option-item,
+.el-radio,
+.el-checkbox {
+  display: inline-flex; /* 改回自适应宽度 */
+  align-items: center;
+  margin: 12px 0;
+  padding: 14px 18px;
+  background: #f8fafc;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  transition: all 0.2s;
+  cursor: pointer;
+  width: auto; /* 确保宽度由内容撑开 */
+  max-width: 100%; /* 防止超出容器 */
+}
+
+.option-item:hover,
+.el-radio:hover,
+.el-checkbox:hover {
+  background: #eef2ff;
+  border-color: #667eea;
+}
+
+.option-item:hover,
+.el-radio:hover,
+.el-checkbox:hover {
+  background: #eef2ff;
+  border-color: #667eea;
+}
+
+/* 选中状态 */
+.el-radio.is-checked .el-radio__inner,
+.el-checkbox.is-checked .el-checkbox__inner {
+  background-color: #667eea !important;
+  border-color: #667eea !important;
+}
+
+/* 正确 / 错误高亮（可在组件中动态添加类，这里预设） */
+.correct-highlight {
+  border-color: #22c55e !important;
+  background: #f0fdf4 !important;
+}
+
+.wrong-highlight {
+  border-color: #ef4444 !important;
+  background: #fef2f2 !important;
+}
+
+/* 考试倒计时 */
+.exam-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+#timer {
+  background: linear-gradient(135deg, #f5576c, #f093fb);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* ========== 错题本列表 ========== */
+.error-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 20px;
+  margin-bottom: 12px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s;
+}
+
+.error-item:hover {
+  background: #f1f5f9;
+  transform: translateX(5px);
+}
+
+/* ========== 解析区域 ========== */
+.result {
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border-left: 4px solid #667eea;
+}
+
+/* ========== 移动端适配 ========== */
+@media (max-width: 600px) {
+  #app {
+    padding: 15px 10px;
+  }
+  .el-button {
+    padding: 10px 18px !important;
+    font-size: 14px;
+  }
+}
+#optionBox,
+#examOption {
+  overflow: visible;
+  word-wrap: break-word;
+}
