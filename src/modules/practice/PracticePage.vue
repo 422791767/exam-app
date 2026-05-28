@@ -163,4 +163,54 @@ onMounted(() => {
   font-weight: bold;
   font-size: 1.3em;
 }
+/* 题型标签 */
+.question-type {
+  margin-bottom: 12px;
+}
+.type-label {
+  color: #000;
+  font-weight: bold;
+  font-size: 1.3em;
+}
+
+/* 题目标题 */
+h3 {
+  font-size: 1.4em;
+  margin-bottom: 24px;
+  line-height: 1.4;
+}
+
+/* 选项容器 */
+.el-radio-group, .el-checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* 提交答案按钮 */
+.submit-multi-btn {
+  margin-top: 12px;
+  width: 100%;
+}
+
+/* 结果解析区域 */
+.result {
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border-left: 4px solid #5f7ceb;
+}
+
+/* 导航按钮 */
+.nav {
+  margin-top: 24px;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* 收藏按钮大小调整 */
+.header-top .el-button {
+  min-width: 88px;
+}
 </style>
