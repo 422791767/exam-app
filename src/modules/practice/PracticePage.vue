@@ -1,13 +1,27 @@
 <template>
   <div>
+    <!-- 顶部栏：第一行按钮，第二行进度 -->
     <div class="header">
-      <span>题目 {{ store.currentIndex + 1 }} / {{ store.total }}</span>
-      <el-button @click="$router.push('/')">返回</el-button>
+      <div class="header-top">
+        <el-button 
+          @click="toggleCollect" 
+          :type="isCollected ? 'warning' : 'default'"
+          size="small"
+        >
+          {{ isCollected ? '取消收藏' : '收藏' }}
+        </el-button>
+        <el-button @click="$router.push('/')">返回</el-button>
+      </div>
+      <div class="header-bottom">
+        <span>题目 {{ store.currentIndex + 1 }} / {{ store.total }}</span>
+      </div>
     </div>
 
+    <!-- 题目内容 -->
     <div v-if="store.currentQuestion">
       <h3>{{ store.currentQuestion.title }}</h3>
 
+      <!-- 判断题 -->
       <div v-if="store.currentQuestion.type === '判断'">
         <el-radio-group v-model="selectedAnswer" @change="submitAnswer">
           <el-radio label="对">对</el-radio>
@@ -15,6 +29,7 @@
         </el-radio-group>
       </div>
 
+      <!-- 单选题 -->
       <div v-else-if="store.currentQuestion.type === '单选'">
         <el-radio-group v-model="selectedAnswer" @change="submitAnswer">
           <el-radio v-for="(opt, letter) in options" :key="letter" :label="letter">
@@ -23,6 +38,7 @@
         </el-radio-group>
       </div>
 
+      <!-- 多选题 -->
       <div v-else-if="store.currentQuestion.type === '多选'">
         <el-checkbox-group v-model="selectedMulti">
           <el-checkbox v-for="(opt, letter) in options" :key="letter" :label="letter">
@@ -32,31 +48,23 @@
         <el-button type="primary" @click="submitMulti" style="margin-top:10px">提交答案</el-button>
       </div>
 
+      <!-- 答题结果与解析 -->
       <div v-if="showResult" class="result">
         <p v-if="isCorrect">✅ 回答正确</p>
         <p v-else>❌ 回答错误，正确答案：{{ store.currentQuestion.ans }}</p>
         <p>解析：{{ store.currentQuestion.analy }}</p>
       </div>
 
+      <!-- 上一题 / 下一题导航 -->
       <div class="nav">
         <el-button @click="store.prev()" :disabled="store.currentIndex === 0">上一题</el-button>
         <el-button @click="store.next()" :disabled="store.currentIndex === store.total - 1">下一题</el-button>
       </div>
     </div>
+
+    <!-- 无题目时的提示 -->
     <div v-else>
       <p>暂无题目，请先导入题库。</p>
-    </div>
-
-    <!-- 右下角浮动收藏按钮 -->
-    <div class="fixed-collect-btn">
-      <el-button 
-        circle 
-        :type="isCollected ? 'warning' : 'default'"
-        @click="toggleCollect"
-        size="large"
-      >
-        {{ isCollected ? '★' : '☆' }}
-      </el-button>
     </div>
   </div>
 </template>
