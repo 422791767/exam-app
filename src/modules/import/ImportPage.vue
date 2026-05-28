@@ -45,15 +45,12 @@ async function handleFileChange(file) {
 }
 
 function confirmImport() {
-    // 追加到题库Store（内存中）
-    bankStore.questions.push(...parsedQuestions)
-    // 更新本地缓存
-    const all = JSON.parse(localStorage.getItem('cachedQuestions') || '[]')
-    const merged = all.concat(parsedQuestions)
-    localStorage.setItem('cachedQuestions', JSON.stringify(merged))
-    ElMessage.success(`成功导入 ${parsedQuestions.length} 道题目！`)
-    // 跳转回首页
-    router.push('/')
+  const existing = bankStore.questions;
+  const { merged, addedCount, skippedCount } = mergeQuestions(existing, parsedQuestions);
+  bankStore.questions = merged;
+  localStorage.setItem('cachedQuestions', JSON.stringify(merged));
+  ElMessage.success(`成功导入 ${addedCount} 道题目，跳过 ${skippedCount} 道重复题`);
+  router.push('/');
 }
 function downloadTemplate() {
   const headers = ['题型', '题目', '选项A', '选项B', '选项C', '选项D', '正确答案', '解析']
@@ -68,16 +65,6 @@ function downloadTemplate() {
   link.href = URL.createObjectURL(blob)
   link.download = '题库导入模板.csv'
   link.click()
-}
-import { mergeQuestions } from './importService'
-
-function confirmImport() {
-  const existing = bankStore.questions; // 当前内存中的题库
-  const { merged, addedCount, skippedCount } = mergeQuestions(existing, parsedQuestions);
-  bankStore.questions = merged;
-  localStorage.setItem('cachedQuestions', JSON.stringify(merged));
-  ElMessage.success(`成功导入 ${addedCount} 道题目，跳过 ${skippedCount} 道重复题`);
-  router.push('/');
 }
 </script>
 
