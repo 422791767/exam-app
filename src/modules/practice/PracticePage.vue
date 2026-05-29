@@ -135,8 +135,14 @@ function submitMulti() {
 }
 
 function toggleCollect() {
-  if (!store.currentQuestion) return
+  console.log('收藏按钮被点击了')  // ← 加这行
+  if (!store.currentQuestion) {
+    console.log('当前没有题目')
+    return
+  }
+  console.log('当前题目ID:', store.currentQuestion.id)
   collectionStore.toggle(store.currentQuestion)
+  console.log('收藏状态已切换，当前收藏数:', collectionStore.items.length)
 }
 
 // 重置题目状态（切换题目时调用）
