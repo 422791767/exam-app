@@ -8,7 +8,10 @@
         <span>得分：{{ rec.score }}/{{ rec.total }} ({{ rec.rate }}%)</span>
         <span>用时：{{ formatTime(rec.timeTaken) }}</span>
       </div>
-      <el-button size="small" @click="remove(rec.id)">删除</el-button>
+      <div class="actions">
+        <el-button size="small" @click="viewDetail(rec.id)">详情</el-button>
+        <el-button size="small" type="danger" @click="remove(rec.id)">删除</el-button>
+      </div>
     </div>
     <el-button @click="$router.push('/')">返回首页</el-button>
   </div>
@@ -16,8 +19,10 @@
 
 <script setup>
 import { onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useExamRecordStore } from './store'
 
+const router = useRouter()
 const store = useExamRecordStore()
 onMounted(() => store.load())
 
@@ -25,9 +30,13 @@ function remove(id) {
   store.removeRecord(id)
 }
 
+function viewDetail(id) {
+  router.push(`/records/${id}`)
+}
+
 function formatTime(seconds) {
-  const m = Math.floor(seconds / 60).toString().padStart(2,'0')
-  const s = (seconds % 60).toString().padStart(2,'0')
+  const m = Math.floor(seconds / 60).toString().padStart(2, '0')
+  const s = (seconds % 60).toString().padStart(2, '0')
   return `${m}:${s}`
 }
 </script>
@@ -47,5 +56,9 @@ function formatTime(seconds) {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+.actions {
+  display: flex;
+  gap: 8px;
 }
 </style>

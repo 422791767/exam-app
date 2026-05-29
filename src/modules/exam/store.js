@@ -8,9 +8,11 @@ export const useExamStore = defineStore('exam', {
     answers: {},
     currentIndex: 0,
     remainingSeconds: 0,
+    totalSeconds: 0,          // ★ 必须声明
     finished: false,
     timer: null
   }),
+
   actions: {
     start(count = 100) {
       const bank = useQuestionBankStore()
@@ -21,7 +23,9 @@ export const useExamStore = defineStore('exam', {
       this.finished = false
       this.startTimer(90 * 60)
     },
+
     startTimer(seconds) {
+      this.totalSeconds = seconds       // 保存总秒数
       this.remainingSeconds = seconds
       clearInterval(this.timer)
       this.timer = setInterval(() => {
@@ -32,9 +36,11 @@ export const useExamStore = defineStore('exam', {
         }
       }, 1000)
     },
+
     stopTimer() {
       clearInterval(this.timer)
     },
+
     submit() {
       this.stopTimer()
       this.finished = true
@@ -47,6 +53,7 @@ export const useExamStore = defineStore('exam', {
       })
       return { score, total: this.questions.length }
     },
+
     isCorrect(q, userAns) {
       if (!userAns) return false
       if (q.type === '判断') return q.ans === userAns
