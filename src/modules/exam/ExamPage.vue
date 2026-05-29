@@ -15,8 +15,8 @@
         <h3>{{ currentQ.title }}</h3>
         <div v-if="currentQ.type === '判断'">
           <el-radio-group v-model="currentAns" @change="saveAnswer">
-            <el-radio label="对">对</el-radio>
-            <el-radio label="错">错</el-radio>
+            <el-radio value="对">对</el-radio>
+            <el-radio value="错">错</el-radio>
           </el-radio-group>
         </div>
         <div v-else-if="currentQ.type === '单选'">

@@ -25,8 +25,8 @@
       <!-- 判断题 -->
       <div v-if="store.currentQuestion.type === '判断'">
         <el-radio-group v-model="selectedAnswer" :disabled="answerLocked" @change="submitAnswer">
-          <el-radio label="对">对</el-radio>
-          <el-radio label="错">错</el-radio>
+          <el-radio value="对">对</el-radio>
+          <el-radio value="错">错</el-radio>
         </el-radio-group>
       </div>
 

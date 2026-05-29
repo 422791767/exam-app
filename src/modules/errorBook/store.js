@@ -1,23 +1,37 @@
 import { defineStore } from 'pinia'
 import { storage } from '@/common/utils/storage'
+import { useAuthStore } from '@/modules/auth'
 
 export const useErrorBookStore = defineStore('errorBook', {
   state: () => ({
-    errors: storage.get('errorBook') || []
+    errors: []   // 注意：之前可能叫 errorList，这里统一为 errors
   }),
+
   actions: {
+    // 加载当前用户的错题
+    loadErrors() {
+      const auth = useAuthStore()
+      const key = auth.isLoggedIn ? `errorBook_${auth.username}` : 'errorBook'
+      this.errors = storage.get(key) || []
+    },
+
     addError(question) {
+      if (!question || !question.id) return
       if (!this.errors.find(q => q.id === question.id)) {
         this.errors.push(question)
-        this.save()
+        this.saveErrors()
       }
     },
+
     removeError(id) {
       this.errors = this.errors.filter(q => q.id !== id)
-      this.save()
+      this.saveErrors()
     },
-    save() {
-      storage.set('errorBook', this.errors)
+
+    saveErrors() {
+      const auth = useAuthStore()
+      const key = auth.isLoggedIn ? `errorBook_${auth.username}` : 'errorBook'
+      storage.set(key, this.errors)
     }
   }
 })

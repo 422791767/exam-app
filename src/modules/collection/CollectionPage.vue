@@ -1,6 +1,10 @@
 <template>
   <div>
-    <h3>我的收藏 ({{ store.items.length }})</h3>
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+      <el-button @click="$router.push('/')" size="small">返回</el-button>
+      <h3 style="margin:0">我的收藏 ({{ store.items.length }})</h3>
+    </div>
+
     <div v-if="store.items.length === 0">暂无收藏题目</div>
     <div v-for="(q, idx) in store.items" :key="q.id" class="collect-item">
       <span>{{ idx + 1 }}. {{ q.title }}</span>
@@ -15,31 +19,6 @@
     </div>
   </div>
 </template>
-
-<style scoped>
-.fixed-practice-btn {
-  position: fixed;
-  right: 24px;
-  bottom: 40px;
-  z-index: 1000;
-}
-.fixed-practice-btn .el-button {
-  width: 64px;
-  height: 64px;
-  font-size: 16px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
-.collect-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px;
-  background: white;
-  border-radius: 8px;
-  margin-bottom: 8px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-}
-</style>
 
 <script setup>
 import { onMounted } from 'vue'
@@ -65,6 +44,18 @@ function startPractice() {
 </script>
 
 <style scoped>
+.fixed-practice-btn {
+  position: fixed;
+  right: 24px;
+  bottom: 40px;
+  z-index: 1000;
+}
+.fixed-practice-btn .el-button {
+  width: 64px;
+  height: 64px;
+  font-size: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
 .collect-item {
   display: flex;
   justify-content: space-between;
