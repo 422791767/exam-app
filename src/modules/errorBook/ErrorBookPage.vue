@@ -6,9 +6,30 @@
       <span>{{ idx + 1 }}. {{ q.title }}</span>
       <el-button size="small" @click="remove(q.id)">删除</el-button>
     </div>
-    <el-button @click="startPractice">错题重练</el-button>
+
+    <!-- 右下角浮动重练按钮 -->
+    <div class="fixed-practice-btn">
+      <el-button type="primary" circle size="large" @click="startPractice">
+        🔄 重练
+      </el-button>
+    </div>
   </div>
 </template>
+
+<style scoped>
+.fixed-practice-btn {
+  position: fixed;
+  right: 24px;
+  bottom: 40px;
+  z-index: 1000;
+}
+.fixed-practice-btn .el-button {
+  width: 64px;
+  height: 64px;
+  font-size: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+</style>
 
 <script setup>
 import { useRouter } from 'vue-router'
