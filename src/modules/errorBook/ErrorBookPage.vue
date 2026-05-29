@@ -1,8 +1,8 @@
 <template>
   <div>
-    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
-      <el-button @click="$router.push('/')" size="small">返回</el-button>
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
       <h3 style="margin:0">错题本 ({{ store.errors.length }})</h3>
+      <el-button @click="$router.push('/')" size="small">返回</el-button>
     </div>
 
     <div v-if="store.errors.length === 0">暂无错题</div>
@@ -30,7 +30,7 @@ const store = useErrorBookStore()
 const router = useRouter()
 
 onMounted(() => {
-  store.loadErrors() // 加载错题数据
+  store.loadErrors()
 })
 
 function remove(id) {

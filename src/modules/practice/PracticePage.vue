@@ -33,7 +33,7 @@
       <!-- 单选题 -->
       <div v-else-if="store.currentQuestion.type === '单选'">
         <el-radio-group v-model="selectedAnswer" :disabled="answerLocked" @change="submitAnswer">
-          <el-radio v-for="(opt, letter) in options" :key="letter" :label="letter">
+          <el-radio v-for="(opt, letter) in options" :key="letter" :value="letter">
             {{ letter }}. {{ opt }}
           </el-radio>
         </el-radio-group>
@@ -42,7 +42,7 @@
       <!-- 多选题 -->
       <div v-else-if="store.currentQuestion.type === '多选'">
         <el-checkbox-group v-model="selectedMulti" :disabled="answerLocked">
-          <el-checkbox v-for="(opt, letter) in options" :key="letter" :label="letter">
+          <el-checkbox v-for="(opt, letter) in options" :key="letter" :value="letter">
             {{ letter }}. {{ opt }}
           </el-checkbox>
         </el-checkbox-group>
