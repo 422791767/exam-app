@@ -2,7 +2,10 @@
   <div>
     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
       <h3 style="margin:0">错题本 ({{ store.errors.length }})</h3>
-      <el-button @click="$router.push('/')" size="small">返回</el-button>
+      <div style="display: flex; gap: 8px;">
+        <el-button @click="startPractice" size="small">重练</el-button>
+        <el-button @click="$router.push('/')" size="small">返回</el-button>
+      </div>
     </div>
 
     <div v-if="store.errors.length === 0">暂无错题</div>
@@ -11,12 +14,7 @@
       <el-button size="small" @click="remove(q.id)">删除</el-button>
     </div>
 
-    <!-- 右下角浮动重练按钮 -->
-    <div class="fixed-practice-btn">
-      <el-button type="primary" circle size="large" @click="startPractice">
-        🔄 重练
-      </el-button>
-    </div>
+    <!-- 不再需要浮动按钮，已删除 -->
   </div>
 </template>
 
@@ -45,16 +43,5 @@ function startPractice() {
 </script>
 
 <style scoped>
-.fixed-practice-btn {
-  position: fixed;
-  right: 24px;
-  bottom: 40px;
-  z-index: 1000;
-}
-.fixed-practice-btn .el-button {
-  width: 64px;
-  height: 64px;
-  font-size: 16px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
+/* 原有样式保留，删除 .fixed-practice-btn 相关样式 */
 </style>

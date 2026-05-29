@@ -2,7 +2,10 @@
   <div>
     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
       <h3 style="margin:0">我的收藏 ({{ store.items.length }})</h3>
-      <el-button @click="$router.push('/')" size="small">返回</el-button>
+      <div style="display: flex; gap: 8px;">
+        <el-button @click="startPractice" size="small">练习</el-button>
+        <el-button @click="$router.push('/')" size="small">返回</el-button>
+      </div>
     </div>
 
     <div v-if="store.items.length === 0">暂无收藏题目</div>
@@ -11,12 +14,7 @@
       <el-button size="small" @click="remove(q.id)">取消收藏</el-button>
     </div>
 
-    <!-- 右下角浮动练习按钮保持不变 -->
-    <div class="fixed-practice-btn">
-      <el-button type="primary" circle size="large" @click="startPractice">
-        🔄 练习
-      </el-button>
-    </div>
+    <!-- 浮动按钮已移除 -->
   </div>
 </template>
 
@@ -44,26 +42,5 @@ function startPractice() {
 </script>
 
 <style scoped>
-.fixed-practice-btn {
-  position: fixed;
-  right: 24px;
-  bottom: 40px;
-  z-index: 1000;
-}
-.fixed-practice-btn .el-button {
-  width: 64px;
-  height: 64px;
-  font-size: 16px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
-.collect-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px;
-  background: white;
-  border-radius: 8px;
-  margin-bottom: 8px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-}
+/* 删除 .fixed-practice-btn 相关样式，保留 .collect-item 等 */
 </style>
