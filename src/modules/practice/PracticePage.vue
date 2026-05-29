@@ -168,6 +168,7 @@ function nextQuestion() {
 watch(() => store.currentIndex, () => {
   // 额外安全措施：确保旧状态被清除
   resetState()
+  store.saveProgress()    // 新增自动保存
 })
 
 onMounted(() => {

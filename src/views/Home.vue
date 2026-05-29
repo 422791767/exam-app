@@ -32,7 +32,8 @@ onMounted(async () => {
 })
 
 function goPractice(mode) {
-  practiceStore.start(mode)
+  // 顺序练习时传入 resume = true，随机练习不恢复
+  practiceStore.start(mode, null, mode === 'order')
   router.push('/practice')
 }
 </script>
