@@ -14,7 +14,7 @@
       accept=".xlsx,.csv"
       style="margin:20px 0"
     >
-      <el-icon :size="40"><upload-filled /></el-icon>
+      <div style="font-size: 40px; margin-bottom: 8px;">📁</div>
       <div>点击或拖拽文件到这里</div>
     </el-upload>
 
@@ -32,16 +32,26 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQuestionBankStore } from '@/modules/questionBank'
+import { useAuthStore } from '@/modules/auth'
 import { parseExcel, mergeQuestions } from './importService'
 import { ElMessage } from 'element-plus'
 
 const router = useRouter()
 const bankStore = useQuestionBankStore()
+const authStore = useAuthStore()
 const preview = ref([])
 let parsedQuestions = []
+
+// 权限检查：仅管理员可访问
+onMounted(() => {
+  if (!authStore.isAdmin) {
+    ElMessage.error('只有管理员才能访问该页面')
+    router.push('/')
+  }
+})
 
 async function handleFileChange(file) {
   try {
@@ -61,7 +71,7 @@ function confirmImport() {
   bankStore.questions = merged
   localStorage.setItem('cachedQuestions', JSON.stringify(merged))
   localStorage.removeItem('examDeleted')        // 清除删除标记
-  localStorage.setItem('examImported', 'true')  // ★ 新增加：保护导入的题库不被远程覆盖
+  localStorage.setItem('examImported', 'true')  // 保护导入的题库
   ElMessage.success(`成功导入 ${addedCount} 道题目，跳过 ${skippedCount} 道重复题`)
   router.push('/')
 }

@@ -330,4 +330,29 @@ h3 {
 .header-top .el-button {
   min-width: 88px;
 }
+
+/* 题目标题加大 */
+h3 {
+  font-size: 1.5em;
+  line-height: 1.5;
+  margin-bottom: 28px;
+}
+
+/* 题型标签 */
+.type-label {
+  font-size: 1.2em;
+  margin-bottom: 10px;
+}
+
+/* 单选/多选选项文字 */
+.el-radio, .el-checkbox {
+  font-size: 16px;
+  padding: 12px 18px;
+  margin-bottom: 4px;
+}
+
+/* 导航按钮区域间距 */
+.nav {
+  margin-top: 30px;
+}
 </style>

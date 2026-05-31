@@ -132,4 +132,12 @@ function formatTime(sec) {
   background-color: #fef2f2;
   border-color: #f44336;
 }
+
+.record-item .info {
+  font-size: 15px;
+}
+.question-title {
+  font-size: 16px;
+}
+
 </style>

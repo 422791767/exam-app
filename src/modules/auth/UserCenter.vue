@@ -1,10 +1,11 @@
-<template>
+<template v-if="authStore.isAdmin">
   <div class="user-center">
     <div class="card">
       <h3>个人中心</h3>
       <p>当前用户：<strong>{{ authStore.username }}</strong></p>
       <el-button type="danger" @click="handleLogout">退出登录</el-button>
       <el-button type="warning" @click="handleDelete">注销账号</el-button>
+      <el-button type="primary" @click="showChangePasswordDialog">修改管理员密码</el-button>
     </div>
   </div>
 </template>
@@ -17,6 +18,27 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 const router = useRouter()
 const authStore = useAuthStore()
 
+
+async function showChangePasswordDialog() {
+  try {
+    const { value: oldPwd } = await ElMessageBox.prompt('请输入原密码', '修改密码', {
+      inputType: 'password',
+      confirmButtonText: '下一步'
+    })
+    const { value: newPwd } = await ElMessageBox.prompt('请输入新密码', '修改密码', {
+      inputType: 'password',
+      confirmButtonText: '确认修改'
+    })
+    const result = authStore.changeAdminPassword(oldPwd, newPwd)
+    if (result.success) {
+      ElMessage.success('密码修改成功')
+    } else {
+      ElMessage.error(result.msg)
+    }
+  } catch {
+    // 取消
+  }
+}
 function handleLogout() {
   authStore.logout()
   ElMessage.success('已退出')

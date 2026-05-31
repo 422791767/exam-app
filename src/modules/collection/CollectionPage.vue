@@ -45,4 +45,12 @@ function startPractice() {
 
 <style scoped>
 /* 删除 .fixed-practice-btn 相关样式，保留 .collect-item 等 */
+.row-title {
+  font-size: 16px;
+}
+
+.el-button--small {
+  font-size: 14px;
+  padding: 6px 14px;
+}
 </style>

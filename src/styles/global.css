@@ -11,6 +11,7 @@ body {
   color: #2c3e50;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  font-size: 16px;   /* 全局基准字体加大 */
 }
 
 #app {
@@ -18,6 +19,7 @@ body {
   margin: 0 auto;
   padding: 30px 20px;
   animation: fadeIn 0.5s ease;
+  font-size: 16px;
 }
 
 @keyframes fadeIn {
@@ -49,17 +51,31 @@ body {
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
 }
 
-/* ========== 按钮通用样式 ========== */
+/* ========== 按钮尺寸与样式 ========== */
 .el-button {
   border-radius: 10px !important;
   font-weight: 500;
   transition: all 0.25s !important;
-  padding: 10px 20px !important;
-  font-size: 15px;
-  letter-spacing: 0.3px;
+  font-size: 16px !important;        /* 全局按钮文字加大 */
+  padding: 12px 24px !important;     /* 上下12px，左右24px */
+  min-width: 80px;
   border: none !important;
+  letter-spacing: 0.3px;
 }
 
+/* 大按钮 */
+.el-button--large {
+  font-size: 18px !important;
+  padding: 14px 28px !important;
+}
+
+/* 小按钮（保持适中） */
+.el-button--small {
+  font-size: 14px !important;
+  padding: 8px 16px !important;
+}
+
+/* 主题色按钮保留渐变色 */
 .el-button--primary {
   background: linear-gradient(135deg, #667eea, #764ba2) !important;
   color: white !important;
@@ -89,7 +105,7 @@ body {
 .stat-card {
   display: flex;
   justify-content: space-around;
-  font-size: 18px;
+  font-size: 18px;    /* 统计数字加大 */
   font-weight: 600;
 }
 .stat-card span {
@@ -121,6 +137,7 @@ body {
   margin-bottom: 10px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.04);
   transition: all 0.2s;
+  font-size: 16px;   /* 列表文字加大 */
 }
 .list-item:hover,
 .error-row:hover,
@@ -145,19 +162,20 @@ body {
 }
 .row-title {
   flex: 1;
-  font-size: 15px;
+  font-size: 16px;   /* 题目文字加大 */
 }
 
-/* ========== 选项美化 ========== */
+/* ========== 选项美化（练习/考试） ========== */
 .el-radio, .el-checkbox {
   margin-right: 0;
-  padding: 10px 16px;
+  padding: 10px 16px;           /* 选项内边距 */
   background: #f8fafc;
   border-radius: 12px;
   border: 2px solid transparent;
   transition: all 0.2s;
   display: flex;
   align-items: center;
+  font-size: 16px;              /* 选项文字加大 */
 }
 .el-radio:hover, .el-checkbox:hover {
   background: #eef2ff;
@@ -198,13 +216,13 @@ body {
 .type-label {
   color: #000;
   font-weight: 700;
-  font-size: 1.2em;
+  font-size: 1.2em;      /* 题型标签稍微放大 */
   letter-spacing: 1px;
 }
 
 /* ========== 导航按钮区域 ========== */
 .nav {
-  margin-top: 24px;
+  margin-top: 30px;
   display: flex;
   justify-content: space-between;
 }
@@ -215,8 +233,8 @@ body {
     padding: 15px 10px;
   }
   .el-button {
-    padding: 8px 16px !important;
-    font-size: 14px;
+    padding: 10px 18px !important;
+    font-size: 14px !important;
   }
   .stat-card {
     font-size: 16px;
