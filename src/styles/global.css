@@ -5,17 +5,18 @@
 }
 
 body {
-  background: linear-gradient(135deg, #e9eef2 0%, #dce3e8 100%);
+  background: linear-gradient(135deg, #f0f4fa 0%, #e8ecf5 100%);
   font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   min-height: 100vh;
-  color: #1e293b;
+  color: #2c3e50;
   line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
 }
 
 #app {
   max-width: 840px;
   margin: 0 auto;
-  padding: 24px 20px;
+  padding: 30px 20px;
   animation: fadeIn 0.5s ease;
 }
 
@@ -24,24 +25,31 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ========== 卡片风格 ========== */
-.card, .stat-card, .question-box, .exam-header, .result, .error-item, .collect-item, .record-item {
-  background: rgba(255, 255, 255, 0.9);
+/* ========== 通用卡片 ========== */
+.card,
+.stat-card,
+.question-box,
+.exam-header,
+.result,
+.login-card,
+.user-center .card {
+  background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(12px);
   border-radius: 20px;
   padding: 24px;
   margin-bottom: 20px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.6);
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: all 0.3s ease;
 }
 
-.card:hover, .stat-card:hover {
+.card:hover,
+.stat-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
 }
 
-/* ========== 按钮美化 ========== */
+/* ========== 按钮通用样式 ========== */
 .el-button {
   border-radius: 10px !important;
   font-weight: 500;
@@ -49,36 +57,31 @@ body {
   padding: 10px 20px !important;
   font-size: 15px;
   letter-spacing: 0.3px;
+  border: none !important;
 }
 
 .el-button--primary {
-  background: linear-gradient(135deg, #5f7ceb, #7c5ce7) !important;
-  border: none !important;
+  background: linear-gradient(135deg, #667eea, #764ba2) !important;
   color: white !important;
-  box-shadow: 0 4px 12px rgba(95, 124, 235, 0.25) !important;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.25) !important;
 }
-
 .el-button--primary:hover {
-  background: linear-gradient(135deg, #6d8bf0, #8f6ff0) !important;
-  box-shadow: 0 6px 18px rgba(95, 124, 235, 0.4) !important;
+  background: linear-gradient(135deg, #7b8ef0, #8f6ff0) !important;
+  box-shadow: 0 6px 18px rgba(102, 126, 234, 0.4) !important;
   transform: translateY(-1px);
 }
 
 .el-button--success {
-  background: linear-gradient(135deg, #4facfe, #00f2fe) !important;
-  border: none !important;
+  background: linear-gradient(135deg, #43e97b, #38f9d7) !important;
   color: white !important;
+  box-shadow: 0 4px 12px rgba(67, 233, 123, 0.25) !important;
 }
-
 .el-button--warning {
   background: linear-gradient(135deg, #f093fb, #f5576c) !important;
-  border: none !important;
   color: white !important;
 }
-
 .el-button--danger {
   background: linear-gradient(135deg, #fa709a, #fee140) !important;
-  border: none !important;
   color: white !important;
 }
 
@@ -90,13 +93,12 @@ body {
   font-weight: 600;
 }
 .stat-card span {
-  background: linear-gradient(135deg, #5f7ceb, #7c5ce7);
+  background: linear-gradient(135deg, #667eea, #764ba2);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
-/* 首页大按钮组 */
 .btn-group {
   display: flex;
   flex-wrap: wrap;
@@ -105,35 +107,74 @@ body {
   margin-top: 24px;
 }
 
-/* ========== 选项美化 ========== */
-.option-item, .el-radio, .el-checkbox {
-  display: inline-flex;
+/* ========== 列表项（错题、收藏、记录） ========== */
+.list-item,
+.error-row,
+.collect-row,
+.record-item {
+  display: flex;
   align-items: center;
-  margin: 10px 0;
-  padding: 14px 20px;
-  background: #f8fafc;
-  border: 2px solid transparent;
-  border-radius: 14px;
+  gap: 12px;
+  padding: 14px 16px;
+  background: white;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
   transition: all 0.2s;
-  cursor: pointer;
-  max-width: 100%;
 }
-.option-item:hover, .el-radio:hover, .el-checkbox:hover {
-  background: #eef2ff;
-  border-color: #5f7ceb;
+.list-item:hover,
+.error-row:hover,
+.collect-row:hover,
+.record-item:hover {
+  background: #f8fafc;
+  transform: translateX(4px);
 }
 
-/* 正确/错误高亮 */
+.row-index {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.row-title {
+  flex: 1;
+  font-size: 15px;
+}
+
+/* ========== 选项美化 ========== */
+.el-radio, .el-checkbox {
+  margin-right: 0;
+  padding: 10px 16px;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+}
+.el-radio:hover, .el-checkbox:hover {
+  background: #eef2ff;
+  border-color: #667eea;
+}
+
+/* ========== 正确/错误高亮辅助类 ========== */
 .correct-highlight {
+  background-color: #f0fdf4 !important;
   border-color: #22c55e !important;
-  background: #f0fdf4 !important;
 }
 .wrong-highlight {
+  background-color: #fef2f2 !important;
   border-color: #ef4444 !important;
-  background: #fef2f2 !important;
 }
 
-/* 考试倒计时 */
+/* ========== 考试倒计时 ========== */
 .exam-header {
   display: flex;
   justify-content: space-between;
@@ -141,24 +182,43 @@ body {
   font-size: 16px;
   font-weight: 500;
 }
-
-/* 列表项通用 */
-.list-item {
-  padding: 12px 16px;
-  background: white;
-  border-radius: 12px;
-  margin-bottom: 10px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-  transition: background 0.2s, transform 0.2s;
-  cursor: pointer;
+.exam-header span:first-child {
+  background: linear-gradient(135deg, #f5576c, #f093fb);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-size: 20px;
+  font-weight: 700;
 }
-.list-item:hover {
-  background: #f1f5f9;
-  transform: translateX(4px);
+
+/* ========== 题型标签 ========== */
+.question-type {
+  margin-bottom: 8px;
+}
+.type-label {
+  color: #000;
+  font-weight: 700;
+  font-size: 1.2em;
+  letter-spacing: 1px;
+}
+
+/* ========== 导航按钮区域 ========== */
+.nav {
+  margin-top: 24px;
+  display: flex;
+  justify-content: space-between;
 }
 
 /* 移动端适配 */
 @media (max-width: 600px) {
-  #app { padding: 15px 10px; }
-  .el-button { padding: 8px 16px !important; font-size: 14px; }
+  #app {
+    padding: 15px 10px;
+  }
+  .el-button {
+    padding: 8px 16px !important;
+    font-size: 14px;
+  }
+  .stat-card {
+    font-size: 16px;
+  }
 }
