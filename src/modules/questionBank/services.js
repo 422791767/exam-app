@@ -11,6 +11,19 @@ export async function fetchRemote() {
 }
 
 export async function loadQuestions() {
+  // 检查是否已被一键删除
+  if (localStorage.getItem('examDeleted') === 'true') {
+    return []
+  }
+
+  try {
+    const data = await fetchRemote()
+    storage.set(CACHE_KEY, data)
+    return data
+  } catch (remoteError) {
+    const cached = storage.get(CACHE_KEY)
+    return cached && cached.length > 0 ? cached : []
+  }
   // 1. 远程
   try {
     const data = await fetchRemote();

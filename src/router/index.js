@@ -6,6 +6,7 @@ import { examRoutes } from "../modules/exam";
 import { collectionRoutes } from "../modules/collection";
 import { examRecordRoutes } from "../modules/examRecord";
 import { authRoutes } from "../modules/auth";
+import { importRoutes } from '../modules/import'   // 新增
 
 const routes = [
   { path: "/", component: Home },
@@ -15,6 +16,8 @@ const routes = [
   ...authRoutes,
   ...collectionRoutes, // ← 必须已导入且不为空
   ...examRecordRoutes, // ← 必须已导入且不为空
+  ...importRoutes                                   // 新增
+  
 ];
 
 export default createRouter({
