@@ -15,6 +15,16 @@ export const useErrorBookStore = defineStore('errorBook', {
       this.errors = storage.get(key) || []
     },
 
+    removeCurrentQuestion() {
+  if (this.list.length === 0) return true
+  this.list.splice(this.currentIndex, 1)
+  // 如果删除后索引超出范围，调整到最后
+  if (this.currentIndex >= this.list.length) {
+    this.currentIndex = Math.max(0, this.list.length - 1)
+  }
+  return this.list.length === 0  // 返回是否为空
+},
+
     addError(question) {
       if (!question || !question.id) return
       if (!this.errors.find(q => q.id === question.id)) {
@@ -24,9 +34,9 @@ export const useErrorBookStore = defineStore('errorBook', {
     },
 
     removeError(id) {
-      this.errors = this.errors.filter(q => q.id !== id)
-      this.saveErrors()
-    },
+  this.errors = this.errors.filter(q => q.id !== id)
+  this.saveErrors()
+},
 
     saveErrors() {
       const auth = useAuthStore()

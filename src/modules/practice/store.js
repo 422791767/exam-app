@@ -8,7 +8,8 @@ export const usePracticeStore = defineStore('practice', {
     mode: 'order',
     currentIndex: 0,
     list: [],
-    isFullList: false   // 新增：标记是否为全量题库（非自定义列表）
+    isFullList: false,
+    context: 'normal'   // ★ 新增：记录练习来源（'normal' | 'wrong' | 'collect'）
   }),
 
   getters: {
@@ -17,18 +18,20 @@ export const usePracticeStore = defineStore('practice', {
   },
 
   actions: {
-    start(mode = 'order', customList = null, resume = false) {
+    // ★ 修改 start 方法，增加 context 参数
+    start(mode = 'order', customList = null, resume = false, context = 'normal') {
       const bank = useQuestionBankStore()
       this.mode = mode
+      this.context = context   // 设置上下文
 
       if (customList) {
         this.list = customList
-        this.isFullList = false   // 自定义列表不保存进度
+        this.isFullList = false
       } else {
         this.list = mode === 'random'
           ? [...bank.questions].sort(() => Math.random() - 0.5)
           : [...bank.questions]
-        this.isFullList = (mode === 'order')   // 只有顺序全量题库才保存进度
+        this.isFullList = (mode === 'order')
       }
 
       if (mode === 'order' && !customList && resume) {
@@ -39,6 +42,16 @@ export const usePracticeStore = defineStore('practice', {
         }
       }
       this.currentIndex = 0
+    },
+
+    // 移除当前题目（答对后调用）
+    removeCurrentQuestion() {
+      if (this.list.length === 0) return true
+      this.list.splice(this.currentIndex, 1)
+      if (this.currentIndex >= this.list.length) {
+        this.currentIndex = Math.max(0, this.list.length - 1)
+      }
+      return this.list.length === 0
     },
 
     next() {
@@ -52,16 +65,13 @@ export const usePracticeStore = defineStore('practice', {
       const auth = useAuthStore()
       return auth.isLoggedIn ? `practiceProgress_${auth.username}` : 'practiceProgress'
     },
-
     saveProgress() {
-      // 只保存顺序全量题库的进度
       if (this.mode !== 'order' || !this.isFullList) return
       storage.set(this.getProgressKey(), {
         index: this.currentIndex,
         listLength: this.total
       })
     },
-
     loadProgress() {
       return storage.get(this.getProgressKey()) || null
     }

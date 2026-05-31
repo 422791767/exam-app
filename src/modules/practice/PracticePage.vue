@@ -114,12 +114,14 @@
 </template>
 
 <script setup>
+
+
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { usePracticeStore } from './store'
 import { useErrorBookStore } from '@/modules/errorBook'
 import { useCollectionStore } from '@/modules/collection'
-
+import { ElMessage } from 'element-plus'   // ★ 这一行必须存在
 const router = useRouter()
 const store = usePracticeStore()
 const errorStore = useErrorBookStore()

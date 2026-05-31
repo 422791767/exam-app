@@ -56,8 +56,8 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useErrorBookStore } from './store'
-import { usePracticeStore } from '@/modules/practice'
+import { useErrorBookStore } from './store'           // 错题本 store
+import { usePracticeStore } from '@/modules/practice' // 练习 store（用于重练）
 
 const store = useErrorBookStore()
 const router = useRouter()
@@ -70,6 +70,7 @@ function remove(id) { store.removeError(id) }
 
 function startPractice() {
   const practiceStore = usePracticeStore()
+  // 传入 'wrong' 上下文，以实现答对自动移除
   practiceStore.start('order', [...store.errors], false, 'wrong')
   router.push('/practice')
 }
