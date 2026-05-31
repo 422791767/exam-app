@@ -19,7 +19,12 @@
       </div>
 
       <div v-if="currentQ">
-        <h3>{{ currentQ.title }}</h3>
+        <!-- 题型标签 -->
+        <div class="question-type">
+          <span class="type-label">{{ currentQ.type }}题</span>
+        </div>
+
+        <h3>{{ store.currentIndex + 1 }}. {{ displayExamTitle }}</h3>
 
         <!-- 判断题 -->
         <div v-if="currentQ.type === '判断'">
@@ -77,6 +82,7 @@ import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { useExamStore } from './store'
 import { useExamRecordStore } from '@/modules/examRecord'
+import { ElMessageBox } from 'element-plus'
 
 const router = useRouter()
 const store = useExamStore()
@@ -96,7 +102,13 @@ const options = computed(() => {
   return map
 })
 
-// 加载当前题目的已选答案
+// 去除题库自带编号
+const displayExamTitle = computed(() => {
+  const q = currentQ.value
+  if (!q) return ''
+  return q.title.replace(/^\d+\.\s*/, '')
+})
+
 function loadCurrentAnswer() {
   const ans = store.answers[store.currentIndex] || ''
   if (currentQ.value?.type === '多选') {
@@ -115,53 +127,34 @@ function saveMulti() {
   store.answers[store.currentIndex] = multiAns.value.sort().join('')
 }
 
-// 切换题目时保存当前答案并加载新题
 function prev() {
   if (store.currentIndex > 0) {
-    // 保存当前答案
-    saveCurrentToStore()
     store.currentIndex--
     loadCurrentAnswer()
   }
 }
 function next() {
   if (store.currentIndex < store.questions.length - 1) {
-    saveCurrentToStore()
     store.currentIndex++
     loadCurrentAnswer()
   }
 }
 
-// 将当前选择的答案存入 store（不区分题型）
-function saveCurrentToStore() {
-  const idx = store.currentIndex
-  if (store.questions[idx]?.type === '多选') {
-    store.answers[idx] = multiAns.value.sort().join('')
-  } else {
-    store.answers[idx] = currentAns.value
-  }
-}
-
-// 交卷前的核心：强制补全所有题目答案，确保无遗漏
 function finishExam() {
-  // 1. 保存正在看的题目
+  // 保存当前题目答案
   saveCurrentToStore()
-
-  // 2. 遍历所有题目，将未保存的答案设为空字符串
+  // 补全未作答的题目
   for (let i = 0; i < store.questions.length; i++) {
     if (store.answers[i] === undefined || store.answers[i] === null) {
       store.answers[i] = ''
     } else {
-      // 去除前后空格，统一格式
       store.answers[i] = String(store.answers[i]).trim()
     }
   }
 
-  // 3. 提交评分
   const result = store.submit()
   examScore.value = result.score
 
-  // 4. 保存考试记录（含完整答案）
   const recordStore = useExamRecordStore()
   recordStore.load()
   const timeTaken = store.totalSeconds - store.remainingSeconds
@@ -170,11 +163,20 @@ function finishExam() {
     total: store.questions.length,
     timeTaken,
     questions: store.questions,
-    answers: { ...store.answers }   // 拷贝补全后的答案对象
+    answers: { ...store.answers }
   })
 
   if (recordStore.records.length > 0) {
     lastRecordId.value = recordStore.records[0].id
+  }
+}
+
+function saveCurrentToStore() {
+  const idx = store.currentIndex
+  if (store.questions[idx]?.type === '多选') {
+    store.answers[idx] = multiAns.value.sort().join('')
+  } else {
+    store.answers[idx] = currentAns.value
   }
 }
 
@@ -190,9 +192,51 @@ function formatTime(sec) {
   return `${m}:${s}`
 }
 
-onMounted(() => {
-  store.start()
+onMounted(async () => {
+  let minutes = 90
+  let count = 100
+
+  // 1. 设置考试时长
+  try {
+    const res1 = await ElMessageBox.prompt(
+      '请输入考试时长（分钟）',
+      '考试设置 - 时长',
+      {
+        confirmButtonText: '下一步',
+        cancelButtonText: '取消',
+        inputValue: '90',
+        inputPattern: /^\d+$/,
+        inputErrorMessage: '请输入有效的数字'
+      }
+    )
+    minutes = parseInt(res1.value) || 90
+  } catch {
+    router.push('/')
+    return
+  }
+
+  // 2. 设置考题数量
+  try {
+    const res2 = await ElMessageBox.prompt(
+      '请输入考题数量（道）',
+      '考试设置 - 题数',
+      {
+        confirmButtonText: '开始考试',
+        cancelButtonText: '取消',
+        inputValue: '100',
+        inputPattern: /^\d+$/,
+        inputErrorMessage: '请输入有效的数字'
+      }
+    )
+    count = parseInt(res2.value) || 100
+  } catch {
+    router.push('/')
+    return
+  }
+
+  store.start(count, minutes)  // 传入自定义题数和时长
   loadCurrentAnswer()
 })
+
 onBeforeUnmount(() => store.stopTimer())
 </script>
