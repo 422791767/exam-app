@@ -51,6 +51,7 @@ function clearAllQuestions() {
     bankStore.questions = []
     localStorage.removeItem('cachedQuestions')
     localStorage.setItem('examDeleted', 'true')    // ★ 设置删除标记
+    localStorage.removeItem('examImported')   // ★ 新增：清除导入标记
     ElMessage.success('题库已清空，刷新后不再恢复')
   }).catch(() => {})
 }

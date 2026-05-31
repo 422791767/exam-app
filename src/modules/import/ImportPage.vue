@@ -60,7 +60,8 @@ function confirmImport() {
   const { merged, addedCount, skippedCount } = mergeQuestions(existing, parsedQuestions)
   bankStore.questions = merged
   localStorage.setItem('cachedQuestions', JSON.stringify(merged))
-  localStorage.removeItem('examDeleted')   // ★ 清除删除标记
+  localStorage.removeItem('examDeleted')        // 清除删除标记
+  localStorage.setItem('examImported', 'true')  // ★ 新增加：保护导入的题库不被远程覆盖
   ElMessage.success(`成功导入 ${addedCount} 道题目，跳过 ${skippedCount} 道重复题`)
   router.push('/')
 }

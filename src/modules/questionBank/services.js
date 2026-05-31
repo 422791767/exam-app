@@ -11,38 +11,26 @@ export async function fetchRemote() {
 }
 
 export async function loadQuestions() {
-  // 检查是否已被一键删除
+  // 检查是否一键删除了题库
   if (localStorage.getItem('examDeleted') === 'true') {
     return []
   }
 
+  // 检查是否为用户导入的自定义题库
+  const imported = localStorage.getItem('examImported') === 'true'
+  const cached = storage.get(CACHE_KEY)
+
+  if (imported && cached && cached.length > 0) {
+    // 用户已导入自定义题库，直接使用缓存，不自动更新
+    return cached
+  }
+
+  // 默认逻辑：优先使用远程最新题库，失败时用缓存
   try {
     const data = await fetchRemote()
     storage.set(CACHE_KEY, data)
     return data
-  } catch (remoteError) {
-    const cached = storage.get(CACHE_KEY)
+  } catch (error) {
     return cached && cached.length > 0 ? cached : []
   }
-  // 1. 远程
-  try {
-    const data = await fetchRemote();
-    storage.set(CACHE_KEY, data);
-    return data;
-  } catch (e) {
-    console.warn("远程失败，尝试缓存...");
-  }
-  // 2. 缓存
-  const cached = storage.get(CACHE_KEY);
-  if (cached && cached.length > 0) return cached;
-  // 3. 本地文件
-  try {
-    const res = await fetch(LOCAL_FALLBACK);
-    if (res.ok) {
-      const data = await res.json();
-      storage.set(CACHE_KEY, data);
-      return data;
-    }
-  } catch (e) {}
-  return [];
 }
