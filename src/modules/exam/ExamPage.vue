@@ -37,11 +37,7 @@
         <!-- 单选题 -->
         <div v-else-if="currentQ.type === '单选'">
           <el-radio-group v-model="currentAns" @change="saveAnswer">
-            <el-radio
-              v-for="(opt, letter) in options"
-              :key="letter"
-              :value="letter"
-            >
+            <el-radio v-for="(opt, letter) in options" :key="letter" :value="letter">
               {{ letter }}. {{ opt }}
             </el-radio>
           </el-radio-group>
@@ -50,11 +46,7 @@
         <!-- 多选题 -->
         <div v-else-if="currentQ.type === '多选'">
           <el-checkbox-group v-model="multiAns" @change="saveMulti">
-            <el-checkbox
-              v-for="(opt, letter) in options"
-              :key="letter"
-              :value="letter"
-            >
+            <el-checkbox v-for="(opt, letter) in options" :key="letter" :value="letter">
               {{ letter }}. {{ opt }}
             </el-checkbox>
           </el-checkbox-group>
@@ -62,15 +54,8 @@
       </div>
 
       <div class="nav">
-        <el-button @click="prev" :disabled="store.currentIndex === 0">
-          上一题
-        </el-button>
-        <el-button
-          @click="next"
-          :disabled="store.currentIndex === store.questions.length - 1"
-        >
-          下一题
-        </el-button>
+        <el-button @click="prev" :disabled="store.currentIndex === 0">上一题</el-button>
+        <el-button @click="next" :disabled="store.currentIndex === store.questions.length - 1">下一题</el-button>
         <el-button type="danger" @click="finishExam">交卷</el-button>
       </div>
     </div>
@@ -140,10 +125,19 @@ function next() {
   }
 }
 
+function saveCurrentToStore() {
+  const idx = store.currentIndex
+  if (store.questions[idx]?.type === '多选') {
+    store.answers[idx] = multiAns.value.sort().join('')
+  } else {
+    store.answers[idx] = currentAns.value
+  }
+}
+
 function finishExam() {
   // 保存当前题目答案
   saveCurrentToStore()
-  // 补全未作答的题目
+  // 补全未作答题目
   for (let i = 0; i < store.questions.length; i++) {
     if (store.answers[i] === undefined || store.answers[i] === null) {
       store.answers[i] = ''
@@ -171,15 +165,6 @@ function finishExam() {
   }
 }
 
-function saveCurrentToStore() {
-  const idx = store.currentIndex
-  if (store.questions[idx]?.type === '多选') {
-    store.answers[idx] = multiAns.value.sort().join('')
-  } else {
-    store.answers[idx] = currentAns.value
-  }
-}
-
 function goToDetail() {
   if (lastRecordId.value) {
     router.push(`/records/${lastRecordId.value}`)
@@ -196,58 +181,53 @@ onMounted(async () => {
   let minutes = 90
   let count = 100
 
-  // 1. 设置考试时长
   try {
     const res1 = await ElMessageBox.prompt(
-  '请输入考试时长（分钟）',
-  '考试设置 - 时长',
-  {
-    confirmButtonText: '下一步',
-    cancelButtonText: '取消',
-    inputValue: '90',
-    inputPattern: /^\d+$/,
-    inputErrorMessage: '请输入有效的数字',
-    // ★ 新增：自定义验证函数
-    inputValidator: (value) => {
-      const num = parseInt(value)
-      if (isNaN(num) || num < 1) {
-        return '考试时间不能少于 1 分钟'
+      '请输入考试时长（分钟）',
+      '考试设置 - 时长',
+      {
+        confirmButtonText: '下一步',
+        cancelButtonText: '取消',
+        inputValue: '90',
+        inputPattern: /^\d+$/,
+        inputErrorMessage: '请输入有效的数字',
+        inputValidator: (value) => {
+          const num = parseInt(value)
+          if (isNaN(num) || num < 1) return '考试时间不能少于 1 分钟'
+          return true
+        }
       }
-      return true
-    }
-  }
-)
+    )
+    minutes = parseInt(res1.value) || 90
   } catch {
     router.push('/')
     return
   }
 
-  // 2. 设置考题数量
   try {
     const res2 = await ElMessageBox.prompt(
-  '请输入考题数量（道）',
-  '考试设置 - 题数',
-  {
-    confirmButtonText: '开始考试',
-    cancelButtonText: '取消',
-    inputValue: '100',
-    inputPattern: /^\d+$/,
-    inputErrorMessage: '请输入有效的数字',
-    inputValidator: (value) => {
-      const num = parseInt(value)
-      if (isNaN(num) || num < 1) {
-        return '考题数量不能少于 1 道'
+      '请输入考题数量（道）',
+      '考试设置 - 题数',
+      {
+        confirmButtonText: '开始考试',
+        cancelButtonText: '取消',
+        inputValue: '100',
+        inputPattern: /^\d+$/,
+        inputErrorMessage: '请输入有效的数字',
+        inputValidator: (value) => {
+          const num = parseInt(value)
+          if (isNaN(num) || num < 1) return '考题数量不能少于 1 道'
+          return true
+        }
       }
-      return true
-    }
-  }
-)
+    )
+    count = parseInt(res2.value) || 100
   } catch {
     router.push('/')
     return
   }
 
-  store.start(count, minutes)  // 传入自定义题数和时长
+  store.start(count, minutes)
   loadCurrentAnswer()
 })
 

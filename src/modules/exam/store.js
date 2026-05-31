@@ -8,24 +8,25 @@ export const useExamStore = defineStore('exam', {
     answers: {},
     currentIndex: 0,
     remainingSeconds: 0,
-    totalSeconds: 0,          // ★ 必须声明
+    totalSeconds: 0,
     finished: false,
     timer: null
   }),
 
   actions: {
-   start(count = 100, minutes = 90) {
-  const bank = useQuestionBankStore()
-  const shuffled = [...bank.questions].sort(() => Math.random() - 0.5)
-  this.questions = shuffled.slice(0, Math.min(count, bank.questions.length))
-  this.currentIndex = 0
-  this.answers = {}
-  this.finished = false
-  this.startTimer(minutes * 60)
-},
+    // 开始考试，可自定义题数和时长（分钟）
+    start(count = 100, minutes = 90) {
+      const bank = useQuestionBankStore()
+      const shuffled = [...bank.questions].sort(() => Math.random() - 0.5)
+      this.questions = shuffled.slice(0, Math.min(count, bank.questions.length))
+      this.currentIndex = 0
+      this.answers = {}
+      this.finished = false
+      this.startTimer(minutes * 60)   // 使用自定义分钟数
+    },
 
     startTimer(seconds) {
-      this.totalSeconds = seconds       // 保存总秒数
+      this.totalSeconds = seconds
       this.remainingSeconds = seconds
       clearInterval(this.timer)
       this.timer = setInterval(() => {
