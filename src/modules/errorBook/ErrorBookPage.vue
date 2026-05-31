@@ -9,7 +9,7 @@
 
     <!-- 单列简洁列表 -->
     <div v-for="(q, idx) in store.errors" :key="q.id" class="error-row">
-      <span class="row-index">{{ idx + 1 }}</span>
+      <span class="row-index">{{ idx + 1 }}. </span>
       <span class="row-title">{{ q.title.replace(/^\d+\.\s*/, '') }}</span>
       <el-button size="small" type="danger" @click="remove(q.id)">删除</el-button>
     </div>

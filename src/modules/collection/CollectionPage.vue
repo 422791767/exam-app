@@ -8,7 +8,7 @@
     <div v-if="store.items.length === 0" style="text-align:center;padding:40px;color:#999">暂无收藏</div>
 
     <div v-for="(q, idx) in store.items" :key="q.id" class="collect-row">
-      <span class="row-index">{{ idx + 1 }}</span>
+      <span class="row-index">{{ idx + 1 }}. </span>
       <span class="row-title">{{ q.title.replace(/^\d+\.\s*/, '') }}</span>
       <el-button size="small" @click="remove(q.id)">取消收藏</el-button>
     </div>
