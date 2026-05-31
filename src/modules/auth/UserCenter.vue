@@ -8,13 +8,13 @@
       <h2 class="username">{{ authStore.username }}</h2>
       <el-tag v-if="authStore.isAdmin" type="danger" size="small">管理员</el-tag>
 
-      <!-- 统计信息（可扩展） -->
+      <!-- 可点击的统计信息 -->
       <div class="stats">
-        <div class="stat-item">
+        <div class="stat-item" @click="$router.push('/error')">
           <span class="stat-value">{{ errorCount }}</span>
           <span class="stat-label">错题数</span>
         </div>
-        <div class="stat-item">
+        <div class="stat-item" @click="$router.push('/collection')">
           <span class="stat-value">{{ collectCount }}</span>
           <span class="stat-label">收藏题</span>
         </div>
@@ -22,8 +22,15 @@
 
       <!-- 操作按钮组 -->
       <div class="actions">
-        <el-button type="primary" @click="showChangePasswordDialog" block>修改密码</el-button>
-        <el-button type="danger" @click="handleLogout" block>退出登录</el-button>
+        <el-button type="primary" @click="showChangePasswordDialog" block>
+          修改密码
+        </el-button>
+        <el-button type="danger" @click="handleLogout" block>
+          退出登录
+        </el-button>
+        <el-button class="home-btn" @click="$router.push('/')" block>
+          返回首页
+        </el-button>
       </div>
     </div>
   </div>
@@ -42,7 +49,6 @@ const authStore = useAuthStore()
 const errorStore = useErrorBookStore()
 const collectionStore = useCollectionStore()
 
-// 计算统计数据
 const errorCount = computed(() => {
   errorStore.loadErrors()
   return errorStore.errors.length
@@ -57,14 +63,12 @@ onMounted(() => {
   collectionStore.load()
 })
 
-// 退出登录
 function handleLogout() {
   authStore.logout()
   ElMessage.success('已退出')
   router.push('/login')
 }
 
-// 修改密码弹窗
 async function showChangePasswordDialog() {
   try {
     const { value: oldPwd } = await ElMessageBox.prompt('请输入原密码', '修改密码', {
@@ -82,9 +86,7 @@ async function showChangePasswordDialog() {
     } else {
       ElMessage.error(result.msg)
     }
-  } catch {
-    // 用户取消
-  }
+  } catch {}
 }
 </script>
 
@@ -133,6 +135,14 @@ async function showChangePasswordDialog() {
 .stat-item {
   display: flex;
   flex-direction: column;
+  cursor: pointer;
+  transition: transform 0.2s;
+  padding: 8px 12px;
+  border-radius: 12px;
+}
+.stat-item:hover {
+  background: #f0f0ff;
+  transform: scale(1.05);
 }
 .stat-value {
   font-size: 22px;
@@ -148,5 +158,18 @@ async function showChangePasswordDialog() {
 }
 .actions .el-button {
   margin-bottom: 12px;
+}
+
+/* 返回首页按钮特殊美化 */
+.home-btn {
+  background: linear-gradient(135deg, #43e97b, #38f9d7) !important;
+  color: white !important;
+  border: none !important;
+  font-weight: bold;
+  box-shadow: 0 4px 12px rgba(67, 233, 123, 0.25) !important;
+}
+.home-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(67, 233, 123, 0.4) !important;
 }
 </style>

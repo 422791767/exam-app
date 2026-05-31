@@ -7,21 +7,53 @@
 
     <div v-if="store.items.length === 0" style="text-align:center;padding:40px;color:#999">暂无收藏</div>
 
-    <div v-for="(q, idx) in store.items" :key="q.id" class="collect-row">
-      <span class="row-index">{{ idx + 1 }}. </span>
+    <div
+      v-for="(q, idx) in store.items"
+      :key="q.id"
+      class="collect-row"
+      @click="showDetail(q)"
+    >
+      <span class="row-index">{{ idx + 1 }}</span>
       <span class="row-title">{{ q.title.replace(/^\d+\.\s*/, '') }}</span>
-      <el-button size="small" @click="remove(q.id)">取消收藏</el-button>
+      <el-button size="small" @click.stop="remove(q.id)">取消收藏</el-button>
     </div>
 
     <div style="margin-top: 16px; display: flex; gap: 8px;">
       <el-button @click="startPractice" size="small">练习</el-button>
       <el-button @click="$router.push('/')" size="small">返回首页</el-button>
     </div>
+
+    <!-- 题目详情对话框 -->
+    <el-dialog v-model="dialogVisible" title="题目详情" width="90%" :close-on-click-modal="false">
+      <div v-if="selectedQuestion">
+        <div class="detail-type">{{ selectedQuestion.type }}题</div>
+        <h3 class="detail-title">{{ selectedQuestion.title.replace(/^\d+\.\s*/, '') }}</h3>
+        <div class="detail-options">
+          <div
+            v-for="(opt, letter) in getOptions(selectedQuestion)"
+            :key="letter"
+            class="detail-option"
+            :class="{ 'correct-answer': selectedQuestion.ans.includes(letter) }"
+          >
+            <span class="option-letter">{{ letter }}.</span> {{ opt }}
+          </div>
+        </div>
+        <div class="detail-answer">
+          <strong>正确答案：</strong>{{ selectedQuestion.ans }}
+        </div>
+        <div class="detail-analy" v-if="selectedQuestion.analy">
+          <strong>解析：</strong>{{ selectedQuestion.analy }}
+        </div>
+      </div>
+      <template #footer>
+        <el-button @click="dialogVisible = false">关闭</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCollectionStore } from './store'
 import { usePracticeStore } from '@/modules/practice'
@@ -29,28 +61,112 @@ import { usePracticeStore } from '@/modules/practice'
 const router = useRouter()
 const store = useCollectionStore()
 const practiceStore = usePracticeStore()
+const dialogVisible = ref(false)
+const selectedQuestion = ref(null)
 
 onMounted(() => store.load())
 
-function remove(id) {
-  store.remove(id)
-}
+function remove(id) { store.remove(id) }
 
 function startPractice() {
   if (store.items.length === 0) return
-  practiceStore.start('order', [...store.items])
+  practiceStore.start('order', [...store.items], false, 'collect')
   router.push('/practice')
+}
+
+function showDetail(q) {
+  selectedQuestion.value = q
+  dialogVisible.value = true
+}
+
+function getOptions(q) {
+  if (q.type === '判断') return { '对': '对', '错': '错' }
+  const map = {}
+  for (let l of ['A', 'B', 'C', 'D']) {
+    if (q[`opt${l}`]) map[l] = q[`opt${l}`]
+  }
+  return map
 }
 </script>
 
 <style scoped>
-/* 删除 .fixed-practice-btn 相关样式，保留 .collect-item 等 */
+.collect-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: white;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.collect-row:hover {
+  background: #f8fafc;
+}
+.row-index {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #f59e0b;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 14px;
+  flex-shrink: 0;
+}
 .row-title {
-  font-size: 16px;
+  flex: 1;
+  font-size: 15px;
+  line-height: 1.4;
 }
 
-.el-button--small {
-  font-size: 14px;
-  padding: 6px 14px;
+/* 详情弹窗样式 */
+.detail-type {
+  font-weight: bold;
+  font-size: 1.2em;
+  margin-bottom: 12px;
+  color: #666;
+}
+.detail-title {
+  font-size: 1.3em;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+.detail-options {
+  margin: 16px 0;
+}
+.detail-option {
+  padding: 10px 14px;
+  margin: 8px 0;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #eee;
+  display: flex;
+  align-items: center;
+}
+.detail-option.correct-answer {
+  background: #f0fdf4;
+  border-color: #4caf50;
+  font-weight: 500;
+}
+.option-letter {
+  font-weight: bold;
+  margin-right: 8px;
+  width: 20px;
+}
+.detail-answer {
+  margin: 16px 0;
+  font-size: 1.1em;
+}
+.detail-analy {
+  margin-top: 12px;
+  padding: 12px;
+  background: #f0f7ff;
+  border-radius: 8px;
+  color: #333;
 }
 </style>
