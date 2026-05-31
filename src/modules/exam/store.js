@@ -14,15 +14,15 @@ export const useExamStore = defineStore('exam', {
   }),
 
   actions: {
-    start(count = 100) {
-      const bank = useQuestionBankStore()
-      const shuffled = [...bank.questions].sort(() => Math.random() - 0.5)
-      this.questions = shuffled.slice(0, Math.min(count, bank.questions.length))
-      this.currentIndex = 0
-      this.answers = {}
-      this.finished = false
-      this.startTimer(90 * 60)
-    },
+   start(count = 100, minutes = 90) {
+  const bank = useQuestionBankStore()
+  const shuffled = [...bank.questions].sort(() => Math.random() - 0.5)
+  this.questions = shuffled.slice(0, Math.min(count, bank.questions.length))
+  this.currentIndex = 0
+  this.answers = {}
+  this.finished = false
+  this.startTimer(minutes * 60)
+},
 
     startTimer(seconds) {
       this.totalSeconds = seconds       // 保存总秒数

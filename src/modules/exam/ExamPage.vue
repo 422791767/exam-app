@@ -199,17 +199,24 @@ onMounted(async () => {
   // 1. 设置考试时长
   try {
     const res1 = await ElMessageBox.prompt(
-      '请输入考试时长（分钟）',
-      '考试设置 - 时长',
-      {
-        confirmButtonText: '下一步',
-        cancelButtonText: '取消',
-        inputValue: '90',
-        inputPattern: /^\d+$/,
-        inputErrorMessage: '请输入有效的数字'
+  '请输入考试时长（分钟）',
+  '考试设置 - 时长',
+  {
+    confirmButtonText: '下一步',
+    cancelButtonText: '取消',
+    inputValue: '90',
+    inputPattern: /^\d+$/,
+    inputErrorMessage: '请输入有效的数字',
+    // ★ 新增：自定义验证函数
+    inputValidator: (value) => {
+      const num = parseInt(value)
+      if (isNaN(num) || num < 1) {
+        return '考试时间不能少于 1 分钟'
       }
-    )
-    minutes = parseInt(res1.value) || 90
+      return true
+    }
+  }
+)
   } catch {
     router.push('/')
     return
@@ -218,17 +225,23 @@ onMounted(async () => {
   // 2. 设置考题数量
   try {
     const res2 = await ElMessageBox.prompt(
-      '请输入考题数量（道）',
-      '考试设置 - 题数',
-      {
-        confirmButtonText: '开始考试',
-        cancelButtonText: '取消',
-        inputValue: '100',
-        inputPattern: /^\d+$/,
-        inputErrorMessage: '请输入有效的数字'
+  '请输入考题数量（道）',
+  '考试设置 - 题数',
+  {
+    confirmButtonText: '开始考试',
+    cancelButtonText: '取消',
+    inputValue: '100',
+    inputPattern: /^\d+$/,
+    inputErrorMessage: '请输入有效的数字',
+    inputValidator: (value) => {
+      const num = parseInt(value)
+      if (isNaN(num) || num < 1) {
+        return '考题数量不能少于 1 道'
       }
-    )
-    count = parseInt(res2.value) || 100
+      return true
+    }
+  }
+)
   } catch {
     router.push('/')
     return
