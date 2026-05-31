@@ -3,7 +3,11 @@
     <!-- 顶部栏：第一行按钮，第二行进度 -->
     <div class="header">
       <div class="header-top">
-        <el-button @click="toggleCollect" :type="isCollected ? 'warning' : 'default'" size="small">
+        <el-button
+          @click="toggleCollect"
+          :type="isCollected ? 'warning' : 'default'"
+          size="small"
+        >
           {{ isCollected ? '取消收藏' : '收藏' }}
         </el-button>
         <el-button @click="$router.push('/')">返回</el-button>
@@ -20,11 +24,16 @@
         <span class="type-label">{{ store.currentQuestion.type }}题</span>
       </div>
 
-      <h3>{{ store.currentQuestion.title }}</h3>
+      <!-- 题目序号 + 标题 -->
+      <h3>{{ store.currentIndex + 1 }}. {{ displayTitle }}</h3>
 
       <!-- 判断题 -->
       <div v-if="store.currentQuestion.type === '判断'">
-        <el-radio-group v-model="selectedAnswer" :disabled="answerLocked" @change="submitAnswer">
+        <el-radio-group
+          v-model="selectedAnswer"
+          :disabled="answerLocked"
+          @change="submitAnswer"
+        >
           <el-radio value="对">对</el-radio>
           <el-radio value="错">错</el-radio>
         </el-radio-group>
@@ -32,8 +41,16 @@
 
       <!-- 单选题 -->
       <div v-else-if="store.currentQuestion.type === '单选'">
-        <el-radio-group v-model="selectedAnswer" :disabled="answerLocked" @change="submitAnswer">
-          <el-radio v-for="(opt, letter) in options" :key="letter" :value="letter">
+        <el-radio-group
+          v-model="selectedAnswer"
+          :disabled="answerLocked"
+          @change="submitAnswer"
+        >
+          <el-radio
+            v-for="(opt, letter) in options"
+            :key="letter"
+            :value="letter"
+          >
             {{ letter }}. {{ opt }}
           </el-radio>
         </el-radio-group>
@@ -41,26 +58,51 @@
 
       <!-- 多选题 -->
       <div v-else-if="store.currentQuestion.type === '多选'">
-        <el-checkbox-group v-model="selectedMulti" :disabled="answerLocked">
-          <el-checkbox v-for="(opt, letter) in options" :key="letter" :value="letter">
+        <el-checkbox-group
+          v-model="selectedMulti"
+          :disabled="answerLocked"
+        >
+          <el-checkbox
+            v-for="(opt, letter) in options"
+            :key="letter"
+            :value="letter"
+          >
             {{ letter }}. {{ opt }}
           </el-checkbox>
         </el-checkbox-group>
-        <el-button type="primary" @click="submitMulti" class="submit-multi-btn"
-          :disabled="answerLocked">提交答案</el-button>
+        <el-button
+          type="primary"
+          @click="submitMulti"
+          class="submit-multi-btn"
+          :disabled="answerLocked"
+        >
+          提交答案
+        </el-button>
       </div>
 
       <!-- 答题结果与解析 -->
       <div v-if="showResult" class="result">
         <p v-if="isCorrect">✅ 回答正确</p>
-        <p v-else>❌ 回答错误，正确答案：{{ store.currentQuestion.ans }}</p>
+        <p v-else>
+          ❌ 回答错误，正确答案：{{ store.currentQuestion.ans }}
+        </p>
         <p>解析：{{ store.currentQuestion.analy }}</p>
       </div>
 
       <!-- 导航按钮 -->
       <div class="nav">
-        <el-button @click="prevQuestion" :disabled="store.currentIndex === 0">上一题</el-button>
-        <el-button @click="nextQuestion" :disabled="store.currentIndex === store.total - 1">下一题</el-button>
+        <el-button
+          @click="prevQuestion"
+          :disabled="store.currentIndex === 0"
+        >
+          上一题
+        </el-button>
+        <el-button
+          @click="nextQuestion"
+          :disabled="store.currentIndex === store.total - 1"
+        >
+          下一题
+        </el-button>
       </div>
     </div>
 
@@ -73,10 +115,12 @@
 
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { usePracticeStore } from './store'
 import { useErrorBookStore } from '@/modules/errorBook'
 import { useCollectionStore } from '@/modules/collection'
 
+const router = useRouter()
 const store = usePracticeStore()
 const errorStore = useErrorBookStore()
 const collectionStore = useCollectionStore()
@@ -85,8 +129,9 @@ const selectedAnswer = ref('')
 const selectedMulti = ref([])
 const showResult = ref(false)
 const isCorrect = ref(false)
-const answerLocked = ref(false)   // 防止答题后修改选项
+const answerLocked = ref(false)
 
+// 选项映射 { A: '选项内容', ... }
 const options = computed(() => {
   const q = store.currentQuestion
   if (!q) return {}
@@ -97,6 +142,14 @@ const options = computed(() => {
   return map
 })
 
+// 去除题库自带编号的显示标题
+const displayTitle = computed(() => {
+  const q = store.currentQuestion
+  if (!q) return ''
+  return q.title.replace(/^\d+\.\s*/, '')
+})
+
+// 当前题目是否已收藏
 const isCollected = computed(() => {
   if (!store.currentQuestion) return false
   return collectionStore.isCollected(store.currentQuestion.id)
@@ -115,13 +168,42 @@ function check(userAns) {
   return q.ans === userAns
 }
 
+// 处理正确答案（可能涉及错题重练自动移除）
+function handleCorrectAnswer() {
+  if (store.context === 'wrong') {
+    // 从错题本删除
+    errorStore.removeError(store.currentQuestion.id)
+    // 从当前列表移除
+    const isEmpty = store.removeCurrentQuestion()
+    if (isEmpty) {
+      ElMessage.success('🎉 错题已全部清除！')
+      setTimeout(() => router.push('/error'), 1500)
+      return
+    }
+    // 重新渲染当前题目（已跳转到下一题或保持在当前位置）
+    resetState()
+    return
+  }
+  // 普通模式或收藏练习：显示结果
+  showResult.value = true
+  answerLocked.value = true
+}
+
 function submitAnswer() {
   if (store.currentQuestion.type === '多选' || answerLocked.value) return
   const correct = check(selectedAnswer.value)
   isCorrect.value = correct
-  showResult.value = true
-  answerLocked.value = true
-  if (!correct) errorStore.addError(store.currentQuestion)
+  if (correct) {
+    handleCorrectAnswer()
+    if (store.context === 'wrong') return  // 错题重练已自行处理界面
+    // 非错题上下文：显示结果
+    showResult.value = true
+    answerLocked.value = true
+  } else {
+    showResult.value = true
+    answerLocked.value = true
+    errorStore.addError(store.currentQuestion)
+  }
 }
 
 function submitMulti() {
@@ -129,23 +211,25 @@ function submitMulti() {
   const ans = selectedMulti.value.sort().join('')
   const correct = check(ans)
   isCorrect.value = correct
-  showResult.value = true
-  answerLocked.value = true
-  if (!correct) errorStore.addError(store.currentQuestion)
-}
-
-function toggleCollect() {
-  console.log('收藏按钮被点击了')  // ← 加这行
-  if (!store.currentQuestion) {
-    console.log('当前没有题目')
-    return
+  if (correct) {
+    handleCorrectAnswer()
+    if (store.context === 'wrong') return
+    showResult.value = true
+    answerLocked.value = true
+  } else {
+    showResult.value = true
+    answerLocked.value = true
+    errorStore.addError(store.currentQuestion)
   }
-  console.log('当前题目ID:', store.currentQuestion.id)
-  collectionStore.toggle(store.currentQuestion)
-  console.log('收藏状态已切换，当前收藏数:', collectionStore.items.length)
 }
 
-// 重置题目状态（切换题目时调用）
+// 收藏切换
+function toggleCollect() {
+  if (!store.currentQuestion) return
+  collectionStore.toggle(store.currentQuestion)
+}
+
+// 重置答题状态
 function resetState() {
   selectedAnswer.value = ''
   selectedMulti.value = []
@@ -154,7 +238,7 @@ function resetState() {
   answerLocked.value = false
 }
 
-// 上一题/下一题（带状态重置）
+// 导航时重置状态并保存进度
 function prevQuestion() {
   store.prev()
   resetState()
@@ -164,16 +248,14 @@ function nextQuestion() {
   resetState()
 }
 
-// 监听题目索引变化，确保界面刷新（备用，目前手动重置已足够）
+// 监听题目索引变化（自动保存进度）
 watch(() => store.currentIndex, () => {
-  // 额外安全措施：确保旧状态被清除
   resetState()
-  store.saveProgress()    // 新增自动保存
+  store.saveProgress()
 })
 
 onMounted(() => {
   collectionStore.load()
-  // 初始化时保证状态干净
   resetState()
 })
 </script>
@@ -185,13 +267,11 @@ onMounted(() => {
   gap: 8px;
   margin-bottom: 20px;
 }
-
 .header-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
-
 .header-bottom {
   text-align: center;
   font-size: 16px;
@@ -202,7 +282,6 @@ onMounted(() => {
 .question-type {
   margin-bottom: 12px;
 }
-
 .type-label {
   color: #000;
   font-weight: bold;
@@ -251,6 +330,4 @@ h3 {
 .header-top .el-button {
   min-width: 88px;
 }
-
-/* 其他原有样式可保留 */
 </style>
