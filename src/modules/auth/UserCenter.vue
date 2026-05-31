@@ -1,24 +1,70 @@
-<template v-if="authStore.isAdmin">
+<template>
   <div class="user-center">
-    <div class="card">
-      <h3>个人中心</h3>
-      <p>当前用户：<strong>{{ authStore.username }}</strong></p>
-      <el-button type="danger" @click="handleLogout">退出登录</el-button>
-      <el-button type="warning" @click="handleDelete">注销账号</el-button>
-      <el-button type="primary" @click="showChangePasswordDialog">修改管理员密码</el-button>
+    <div class="profile-card">
+      <!-- 用户头像占位 -->
+      <div class="avatar">
+        <span class="avatar-text">{{ authStore.username.charAt(0).toUpperCase() }}</span>
+      </div>
+      <h2 class="username">{{ authStore.username }}</h2>
+      <el-tag v-if="authStore.isAdmin" type="danger" size="small">管理员</el-tag>
+
+      <!-- 统计信息（可扩展） -->
+      <div class="stats">
+        <div class="stat-item">
+          <span class="stat-value">{{ errorCount }}</span>
+          <span class="stat-label">错题数</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-value">{{ collectCount }}</span>
+          <span class="stat-label">收藏题</span>
+        </div>
+      </div>
+
+      <!-- 操作按钮组 -->
+      <div class="actions">
+        <el-button type="primary" @click="showChangePasswordDialog" block>修改密码</el-button>
+        <el-button type="danger" @click="handleLogout" block>退出登录</el-button>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
+import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from './store'
+import { useErrorBookStore } from '@/modules/errorBook'
+import { useCollectionStore } from '@/modules/collection'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 const router = useRouter()
 const authStore = useAuthStore()
+const errorStore = useErrorBookStore()
+const collectionStore = useCollectionStore()
 
+// 计算统计数据
+const errorCount = computed(() => {
+  errorStore.loadErrors()
+  return errorStore.errors.length
+})
+const collectCount = computed(() => {
+  collectionStore.load()
+  return collectionStore.items.length
+})
 
+onMounted(() => {
+  errorStore.loadErrors()
+  collectionStore.load()
+})
+
+// 退出登录
+function handleLogout() {
+  authStore.logout()
+  ElMessage.success('已退出')
+  router.push('/login')
+}
+
+// 修改密码弹窗
 async function showChangePasswordDialog() {
   try {
     const { value: oldPwd } = await ElMessageBox.prompt('请输入原密码', '修改密码', {
@@ -29,45 +75,78 @@ async function showChangePasswordDialog() {
       inputType: 'password',
       confirmButtonText: '确认修改'
     })
-    const result = authStore.changeAdminPassword(oldPwd, newPwd)
+    if (!newPwd) return
+    const result = authStore.changePassword(oldPwd, newPwd)
     if (result.success) {
-      ElMessage.success('密码修改成功')
+      ElMessage.success('密码修改成功，下次登录请使用新密码')
     } else {
       ElMessage.error(result.msg)
     }
   } catch {
-    // 取消
+    // 用户取消
   }
-}
-function handleLogout() {
-  authStore.logout()
-  ElMessage.success('已退出')
-  router.push('/login')
-}
-
-async function handleDelete() {
-  try {
-    await ElMessageBox.confirm('注销账号将清除所有学习数据，确认？', '警告', { type: 'error' })
-    authStore.deleteUser(authStore.username)
-    ElMessage.success('账号已注销')
-    router.push('/login')
-  } catch {}
 }
 </script>
 
 <style scoped>
 .user-center {
-  max-width: 500px;
-  margin: 0 auto;
-  padding: 20px;
+  display: flex;
+  justify-content: center;
+  padding-top: 30px;
 }
-.card {
-  background: rgba(255,255,255,0.85);
-  border-radius: 16px;
-  padding: 30px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+.profile-card {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  padding: 40px 30px;
+  width: 100%;
+  max-width: 400px;
   text-align: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+  border: 1px solid rgba(255,255,255,0.6);
 }
-.card h3 { margin-bottom: 20px; }
-.card p { margin-bottom: 20px; font-size: 16px; }
+.avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.avatar-text {
+  color: white;
+  font-size: 32px;
+  font-weight: bold;
+}
+.username {
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+.stats {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin: 25px 0;
+}
+.stat-item {
+  display: flex;
+  flex-direction: column;
+}
+.stat-value {
+  font-size: 22px;
+  font-weight: bold;
+  color: #667eea;
+}
+.stat-label {
+  font-size: 14px;
+  color: #888;
+}
+.actions {
+  margin-top: 20px;
+}
+.actions .el-button {
+  margin-bottom: 12px;
+}
 </style>
