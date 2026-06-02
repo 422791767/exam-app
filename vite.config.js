@@ -22,5 +22,5 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url))   // ★ 关键：设置 @ 指向 src
     }
   },
-  base: '/exam-app/'  // 与你的 Gitee 仓库名一致
+  base: '/'  // 与你的 Gitee 仓库名一致
 })
