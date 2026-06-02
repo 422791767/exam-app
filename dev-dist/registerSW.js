@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) navigator.serviceWorker.register('/exam-app/dev-sw.js?dev-sw', { scope: '/exam-app/', type: 'classic' })
